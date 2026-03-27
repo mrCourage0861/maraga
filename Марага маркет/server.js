@@ -422,7 +422,6 @@ app.delete('/api/admin/user/:id', (req, res) => {
 });
 
 // Запуск сервера
-app.listen(PORT, () => {
-    console.log(`🚀 Сервер запущен на http://localhost:${PORT}`);
-    console.log(`📱 Откройте в браузере: http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Сервер запущен на порту ${PORT}`);
 });
