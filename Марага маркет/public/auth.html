@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Марага — Вход и регистрация</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .auth-wrapper { display: flex; max-width: 1000px; width: 100%; background: white; border-radius: 32px; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.2); animation: fadeInUp 0.5s ease-out; }
+        .auth-left { flex: 1; background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); padding: 48px; color: white; display: flex; flex-direction: column; justify-content: center; }
+        .auth-left h1 { font-size: 42px; margin-bottom: 16px; font-weight: 800; }
+        .auth-left p { font-size: 16px; line-height: 1.6; opacity: 0.9; margin-bottom: 32px; }
+        .auth-left .features { list-style: none; }
+        .auth-left .features li { margin-bottom: 16px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+        .auth-left .features li i { width: 24px; font-size: 18px; }
+        .auth-right { flex: 1; padding: 48px; background: white; }
+        .tabs { display: flex; gap: 16px; margin-bottom: 32px; border-bottom: 2px solid #f0f0f0; }
+        .tab-btn { background: none; border: none; padding: 12px 0; font-size: 18px; font-weight: 600; cursor: pointer; color: #999; transition: all 0.3s; position: relative; }
+        .tab-btn.active { color: #00a55c; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: #00a55c; }
+        .tab-pane { display: none; animation: fadeInUp 0.3s ease-out; }
+        .tab-pane.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; color: #333; font-size: 14px; }
+        .form-group input { width: 100%; padding: 14px 18px; border: 1px solid #e0e0e0; border-radius: 16px; font-size: 15px; outline: none; transition: all 0.3s; }
+        .form-group input:focus { border-color: #00a55c; box-shadow: 0 0 0 3px rgba(0,165,92,0.1); }
+        .btn-primary { background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); color: white; border: none; padding: 14px; border-radius: 30px; font-weight: 600; font-size: 16px; cursor: pointer; width: 100%; transition: all 0.3s; margin-top: 8px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,165,92,0.3); }
+        .captcha-container { background: #f8f9fa; padding: 16px; border-radius: 16px; text-align: center; margin-bottom: 16px; }
+        .captcha-code { font-size: 28px; font-weight: 800; letter-spacing: 8px; background: #2d3748; color: white; padding: 12px; border-radius: 12px; display: inline-block; margin-bottom: 12px; font-family: monospace; }
+        .captcha-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; text-align: center; font-size: 18px; }
+        .refresh-captcha { background: none; border: none; color: #00a55c; cursor: pointer; margin-top: 8px; font-size: 14px; }
+        .social-login { margin-top: 24px; text-align: center; }
+        .social-login p { color: #666; font-size: 13px; margin-bottom: 16px; position: relative; }
+        .social-login p::before, .social-login p::after { content: ''; position: absolute; top: 50%; width: 30%; height: 1px; background: #e0e0e0; }
+        .social-login p::before { left: 0; }
+        .social-login p::after { right: 0; }
+        .social-buttons { display: flex; gap: 12px; justify-content: center; }
+        .social-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: 1px solid #e0e0e0; border-radius: 30px; background: white; cursor: pointer; transition: all 0.3s; font-weight: 500; font-size: 14px; color: #333; }
+        .social-btn:hover { border-color: #00a55c; background: #f8f9fa; transform: translateY(-2px); }
+        .social-btn.google i { color: #DB4437; }
+        .social-btn.vk i { color: #4C75A3; }
+        .social-btn.apple i { color: #000; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: white; padding: 16px 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border-left: 4px solid #00a55c; z-index: 1000; animation: fadeInUp 0.3s ease-out; }
+        @media (max-width: 768px) { .auth-wrapper { flex-direction: column; } .auth-left { padding: 32px; text-align: center; } .auth-left .features li { justify-content: center; } .auth-right { padding: 32px; } }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-left">
+            <h1>МАРАГА</h1>
+            <p>Крупнейшая доска объявлений в России</p>
+            <ul class="features">
+                <li><i class="fas fa-check-circle"></i> Миллионы товаров и услуг</li>
+                <li><i class="fas fa-check-circle"></i> Безопасные сделки</li>
+                <li><i class="fas fa-check-circle"></i> Бесплатное размещение</li>
+                <li><i class="fas fa-check-circle"></i> Поддержка 24/7</li>
+            </ul>
+        </div>
+        <div class="auth-right">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="login">Вход</button>
+                <button class="tab-btn" data-tab="register">Регистрация</button>
+            </div>
+            <div class="tab-pane active" id="login-pane">
+                <form id="loginForm">
+                    <div class="form-group"><label>Email или телефон</label><input type="text" id="loginEmail" required placeholder="example@mail.ru или +7 999 123-45-67"></div>
+                    <div class="form-group"><label>Пароль</label><input type="password" id="loginPassword" required placeholder="Введите пароль"></div>
+                    <div class="captcha-container"><div class="captcha-code" id="loginCaptchaCode"></div><input type="text" id="loginCaptchaInput" class="captcha-input" placeholder="Введите код" required><button type="button" class="refresh-captcha" onclick="refreshLoginCaptcha()"><i class="fas fa-sync-alt"></i> Обновить</button></div>
+                    <button type="submit" class="btn-primary">Войти</button>
+                </form>
+                <div class="social-login"><p>Или войдите через</p><div class="social-buttons"><button class="social-btn google" data-provider="google"><i class="fab fa-google"></i> Google</button><button class="social-btn vk" data-provider="vk"><i class="fab fa-vk"></i> VK</button><button class="social-btn apple" data-provider="apple"><i class="fab fa-apple"></i> Apple</button></div></div>
+            </div>
+            <div class="tab-pane" id="register-pane">
+                <form id="registerForm">
+                    <div class="form-group"><label>Имя пользователя *</label><input type="text" id="regUsername" required placeholder="Как вас называть?"></div>
+                    <div class="form-group"><label>Email *</label><input type="email" id="regEmail" required placeholder="example@mail.ru"></div>
+                    <div class="form-group"><label>Телефон</label><input type="tel" id="regPhone" placeholder="+7 999 123-45-67"></div>
+                    <div class="form-group"><label>Пароль *</label><input type="password" id="regPassword" required placeholder="Минимум 6 символов"></div>
+                    <div class="form-group"><label>Подтверждение пароля *</label><input type="password" id="regPasswordConfirm" required placeholder="Повторите пароль"></div>
+                    <div class="captcha-container"><div class="captcha-code" id="regCaptchaCode"></div><input type="text" id="regCaptchaInput" class="captcha-input" placeholder="Введите код" required><button type="button" class="refresh-captcha" onclick="refreshRegCaptcha()"><i class="fas fa-sync-alt"></i> Обновить</button></div>
+                    <button type="submit" class="btn-primary">Зарегистрироваться</button>
+                </form>
+                <div class="social-login"><p>Или зарегистрируйтесь через</p><div class="social-buttons"><button class="social-btn google" data-provider="google"><i class="fab fa-google"></i> Google</button><button class="social-btn vk" data-provider="vk"><i class="fab fa-vk"></i> VK</button><button class="social-btn apple" data-provider="apple"><i class="fab fa-apple"></i> Apple</button></div></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let loginCaptcha = "", regCaptcha = "";
+        function generateCaptcha() { return Math.floor(1000 + Math.random() * 9000).toString(); }
+        function refreshLoginCaptcha() { loginCaptcha = generateCaptcha(); document.getElementById("loginCaptchaCode").innerText = loginCaptcha; }
+        function refreshRegCaptcha() { regCaptcha = generateCaptcha(); document.getElementById("regCaptchaCode").innerText = regCaptcha; }
+        
+        function showToast(message, isError = false) {
+            const toast = document.createElement("div"); toast.className = "toast"; toast.style.borderLeftColor = isError ? "#e34f4f" : "#00a55c"; toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${message}`;
+            document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000);
+        }
+        
+        document.getElementById("loginForm").onsubmit = async (e) => {
+            e.preventDefault();
+            const captchaInput = document.getElementById("loginCaptchaInput").value;
+            if (captchaInput !== loginCaptcha) { showToast("Неверный код капчи!", true); refreshLoginCaptcha(); return; }
+            
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: document.getElementById("loginEmail").value,
+                    password: document.getElementById("loginPassword").value
+                })
+            });
+            const data = await response.json();
+            if (data.error) { showToast(data.error, true); }
+            else {
+                localStorage.setItem("maraga_current_user", JSON.stringify(data.user));
+                showToast(`Добро пожаловать, ${data.user.username}!`);
+                setTimeout(() => window.location.href = "/", 1000);
+            }
+        };
+        
+        document.getElementById("registerForm").onsubmit = async (e) => {
+            e.preventDefault();
+            const captchaInput = document.getElementById("regCaptchaInput").value;
+            if (captchaInput !== regCaptcha) { showToast("Неверный код капчи!", true); refreshRegCaptcha(); return; }
+            const password = document.getElementById("regPassword").value;
+            const passwordConfirm = document.getElementById("regPasswordConfirm").value;
+            if (password !== passwordConfirm) { showToast("Пароли не совпадают", true); return; }
+            
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: document.getElementById("regUsername").value,
+                    email: document.getElementById("regEmail").value,
+                    phone: document.getElementById("regPhone").value,
+                    password: password,
+                    city: ""
+                })
+            });
+            const data = await response.json();
+            if (data.error) { showToast(data.error, true); }
+            else {
+                localStorage.setItem("maraga_current_user", JSON.stringify({ id: data.userId, username: data.username, isAdmin: data.isAdmin }));
+                showToast(`Регистрация успешна! Добро пожаловать!`);
+                setTimeout(() => window.location.href = "/", 1000);
+            }
+        };
+        
+        // Социальный вход (демо)
+        document.querySelectorAll(".social-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                showToast(`🔐 Вход через ${btn.dataset.provider} в разработке. Используйте email для входа.`, true);
+            });
+        });
+        
+        // Переключение табов
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                document.querySelectorAll(".tab-pane").forEach(pane => pane.classList.remove("active"));
+                document.getElementById(`${btn.dataset.tab}-pane`).classList.add("active");
+            });
+        });
+        
+        refreshLoginCaptcha(); refreshRegCaptcha();
+        
+        // Проверка авторизации
+        if (localStorage.getItem("maraga_current_user")) { window.location.href = "/"; }
+    </script>
+</body>
+</html>

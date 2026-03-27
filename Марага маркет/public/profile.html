@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Марага — Мой профиль</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f5f7fb; transition: all 0.3s; }
+        body.dark-theme { background: #1a1a2e; color: #eee; }
+        body.dark-theme .header, body.dark-theme .profile-card { background: #16213e; }
+        .header { background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .header-container { max-width: 1400px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .logo { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .btn-icon { background: none; border: none; font-size: 22px; cursor: pointer; padding: 10px; border-radius: 50%; color: #555; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); color: white; border: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; display: inline-block; cursor: pointer; }
+        .btn-outline { background: transparent; border: 1px solid #ddd; padding: 8px 20px; border-radius: 30px; cursor: pointer; text-decoration: none; display: inline-block; color: #333; }
+        .btn-danger { background: linear-gradient(135deg, #e34f4f 0%, #ff6b6b 100%); color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; }
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+        .profile-card { background: white; border-radius: 28px; padding: 32px; margin-bottom: 24px; }
+        .badge { background: linear-gradient(135deg, #ffe8e0 0%, #fff0e8 100%); padding: 4px 12px; border-radius: 30px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .admin-badge { background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%); color: #8b6b00; }
+        .theme-toggle { position: fixed; bottom: 24px; right: 24px; background: #00a55c; color: white; border: none; padding: 12px; border-radius: 50%; cursor: pointer; width: 50px; height: 50px; font-size: 20px; z-index: 100; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: white; padding: 16px 24px; border-radius: 16px; border-left: 4px solid #00a55c; z-index: 1000; }
+        @media (max-width: 768px) { .header-container { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<header class="header"><div class="header-container"><a href="index.html" class="logo">МАРАГА<span>market</span></a><div class="nav-buttons"><a href="chats.html" class="btn-icon"><i class="fas fa-comment-dots"></i></a><a href="create.html" class="btn-primary"><i class="fas fa-plus"></i> Подать</a></div></div></header>
+<div class="container" id="app"></div>
+<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+<script>
+    if (!localStorage.getItem("maraga_current_user")) { window.location.href = "auth.html"; }
+    let users = [], listings = [], currentUser = JSON.parse(localStorage.getItem("maraga_current_user"));
+    if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark-theme");
+    document.getElementById("themeToggle").onclick = () => { document.body.classList.toggle("dark-theme"); localStorage.setItem("theme", document.body.classList.contains("dark-theme") ? "dark" : "light"); };
+    function loadData() { const storedUsers = localStorage.getItem("maraga_users"); if (storedUsers) users = JSON.parse(storedUsers); const storedListings = localStorage.getItem("maraga_listings"); if (storedListings) listings = JSON.parse(storedListings); else listings = []; }
+    function saveListings() { localStorage.setItem("maraga_listings", JSON.stringify(listings)); }
+    function saveUsers() { localStorage.setItem("maraga_users", JSON.stringify(users)); }
+    function showToast(message) { const toast = document.createElement("div"); toast.className = "toast"; toast.innerHTML = message; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+    function renderProfile() {
+        const myAds = listings.filter(l => l.authorId === currentUser.id);
+        const isAdmin = currentUser.isAdmin || currentUser.phone === "+79139072140" || currentUser.phone === "79139072140";
+        const html = `<div class="profile-card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap;"><div><h2><i class="fas fa-user-circle"></i> ${escapeHtml(currentUser.username)}</h2><p><i class="fas fa-envelope"></i> ${currentUser.email}</p>${currentUser.phone ? `<p><i class="fas fa-phone"></i> ${currentUser.phone}</p>` : ''}${currentUser.city ? `<p><i class="fas fa-city"></i> ${currentUser.city}</p>` : ''}${isAdmin ? '<span class="badge admin-badge">👑 Администратор</span>' : ''}</div><div><a href="profile-edit.html" class="btn-outline"><i class="fas fa-edit"></i> Редактировать</a><button id="logoutBtn" class="btn-outline" style="margin-left:12px;"><i class="fas fa-sign-out-alt"></i> Выйти</button></div></div><h3>📦 Мои объявления (${myAds.length})</h3><div id="myListings"></div>${isAdmin ? `<hr style="margin:24px 0;"><h3><i class="fas fa-crown"></i> Админ-панель: все объявления</h3><div id="adminListings"></div><h3 style="margin-top:24px;"><i class="fas fa-users"></i> Управление пользователями</h3><div id="adminUsers"></div>` : ''}</div>`;
+        document.getElementById("app").innerHTML = html;
+        const myDiv = document.getElementById("myListings");
+        if (myAds.length === 0) myDiv.innerHTML = "<p>У вас пока нет объявлений. <a href='create.html' class='btn-primary' style='display:inline-block; margin-top:12px;'>Создать объявление</a></p>";
+        else myDiv.innerHTML = myAds.map(ad => `<div style="border:1px solid #eee; border-radius:20px; padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><div><strong>${escapeHtml(ad.title)}</strong> — ${ad.price.toLocaleString()} ₽<br><small>${ad.category}</small></div><div><a href="create.html?id=${ad.id}" class="btn-outline" style="margin-right:8px;">✏️</a><button class="btn-danger deleteMyAd" data-id="${ad.id}">Удалить</button></div></div>`).join("");
+        document.querySelectorAll(".deleteMyAd").forEach(btn => { btn.addEventListener("click", () => { if(confirm("Удалить?")) { listings = listings.filter(l => l.id !== btn.dataset.id); saveListings(); renderProfile(); showToast("Удалено"); } }); });
+        if (isAdmin) {
+            const adminDiv = document.getElementById("adminListings");
+            adminDiv.innerHTML = listings.map(ad => `<div style="border:1px solid #ffe0e0; border-radius:16px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between;"><span><strong>${escapeHtml(ad.title)}</strong> (${ad.category}) - ${ad.price}₽ | автор: ${ad.authorName}</span><button class="btn-danger adminDel" data-id="${ad.id}">Удалить</button></div>`).join("");
+            document.querySelectorAll(".adminDel").forEach(btn => { btn.addEventListener("click", () => { if(confirm("Админ: удалить?")) { listings = listings.filter(l => l.id !== btn.dataset.id); saveListings(); renderProfile(); showToast("Удалено"); } }); });
+            const usersDiv = document.getElementById("adminUsers");
+            usersDiv.innerHTML = users.map(u => `<div style="border:1px solid #eee; border-radius:16px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between;"><div><strong>${escapeHtml(u.username)}</strong><br><small>${u.email} | ${u.phone || "нет телефона"}</small>${u.isAdmin ? ' <span class="badge admin-badge">Админ</span>' : ''}</div><div><button class="btn-danger deleteUser" data-id="${u.id}" ${u.id === currentUser.id ? 'disabled' : ''}>Удалить пользователя</button></div></div>`).join("");
+            document.querySelectorAll(".deleteUser").forEach(btn => { btn.addEventListener("click", () => { if(confirm("Удалить пользователя и все его объявления?")) { const userId = btn.dataset.id; listings = listings.filter(l => l.authorId !== userId); users = users.filter(u => u.id !== userId); saveListings(); saveUsers(); renderProfile(); showToast("Пользователь удален"); } }); });
+        }
+        document.getElementById("logoutBtn").onclick = () => { localStorage.removeItem("maraga_current_user"); window.location.href = "auth.html"; };
+    }
+    loadData(); renderProfile();
+</script>
+</body>
+</html>

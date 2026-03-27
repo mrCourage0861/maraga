@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Марага — Главная</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f5f7fb; color: #1a1a1a; transition: all 0.3s; }
+        body.dark-theme { background: #1a1a2e; color: #eee; }
+        body.dark-theme .header, body.dark-theme .card, body.dark-theme .filters { background: #16213e; color: #eee; }
+        body.dark-theme .card-title, body.dark-theme .card-price { color: #fff; }
+        body.dark-theme .cat-btn { background: #0f3460; color: #eee; }
+        body.dark-theme .search-bar { background: #0f3460; border-color: #2a3f5e; }
+        body.dark-theme .search-bar input { color: #fff; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .header { background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; transition: all 0.3s; }
+        .header-container { max-width: 1400px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .logo { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .logo span { background: linear-gradient(135deg, #ff6a00 0%, #ff8c2e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .search-bar { flex: 1; display: flex; max-width: 500px; background: #f3f3f5; border-radius: 32px; padding: 4px 16px; border: 1px solid #e2e2e6; transition: all 0.3s; }
+        .search-bar input { flex: 1; border: none; background: transparent; padding: 12px 8px; font-size: 15px; outline: none; }
+        .nav-buttons { display: flex; gap: 12px; align-items: center; }
+        .btn-icon { background: none; border: none; font-size: 22px; cursor: pointer; padding: 10px; border-radius: 50%; color: #555; text-decoration: none; transition: all 0.3s; }
+        .btn-icon:hover { background: #f0f0f0; transform: scale(1.1); }
+        .btn-primary { background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); color: white; border: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; display: inline-block; cursor: pointer; transition: all 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,165,92,0.3); }
+        .btn-outline { background: transparent; border: 1px solid #ddd; padding: 8px 20px; border-radius: 30px; cursor: pointer; text-decoration: none; display: inline-block; color: #333; transition: all 0.3s; }
+        .container { max-width: 1400px; margin: 24px auto; padding: 0 24px; }
+        .filters { background: white; border-radius: 20px; padding: 20px 24px; margin-bottom: 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; transition: all 0.3s; }
+        .category-filter { display: flex; gap: 12px; flex-wrap: wrap; }
+        .cat-btn { background: #f0f0f0; border: none; padding: 8px 20px; border-radius: 40px; cursor: pointer; transition: all 0.3s; }
+        .cat-btn.active { background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); color: white; }
+        .price-filter { display: flex; gap: 12px; margin-left: auto; }
+        .price-filter input { width: 110px; padding: 10px 14px; border: 1px solid #ddd; border-radius: 24px; }
+        .view-toggle { display: flex; gap: 8px; }
+        .view-btn { background: #f0f0f0; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; }
+        .view-btn.active { background: #00a55c; color: white; }
+        .theme-toggle { background: #f0f0f0; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .listings-grid { display: grid; gap: 24px; margin-bottom: 40px; }
+        .listings-grid.grid-view { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        .listings-grid.list-view { grid-template-columns: 1fr; }
+        .card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit; display: block; animation: fadeInUp 0.5s ease-out; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 30px rgba(0,0,0,0.1); }
+        .list-view .card { display: flex; }
+        .list-view .card-img { width: 200px; height: 200px; flex-shrink: 0; }
+        .card-img { height: 200px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; }
+        .card-img .no-img { font-size: 64px; color: #ccc; }
+        .card-content { padding: 18px; }
+        .card-title { font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+        .card-price { font-weight: 800; font-size: 22px; color: #00a55c; margin: 8px 0; }
+        .card-category { font-size: 13px; color: #6c6c74; background: #f0f0f0; display: inline-block; padding: 4px 12px; border-radius: 20px; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: white; padding: 16px 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border-left: 4px solid #00a55c; z-index: 1000; animation: fadeInUp 0.3s ease-out; }
+        @media (max-width: 768px) { .header-container { flex-direction: column; } .price-filter { margin-left: 0; } }
+    </style>
+</head>
+<body>
+<header class="header"><div class="header-container"><a href="index.html" class="logo">МАРАГА<span>market</span></a><div class="search-bar"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Поиск по объявлениям..."></div><div class="nav-buttons"><a href="chats.html" class="btn-icon"><i class="fas fa-comment-dots"></i></a><a href="profile.html" class="btn-icon"><i class="fas fa-user-circle"></i></a><a href="create.html" class="btn-primary"><i class="fas fa-plus"></i> Подать объявление</a></div></div></header>
+<div class="container"><div class="filters"><div class="category-filter" id="categoryFilter"><button class="cat-btn active" data-cat="all">Все</button><button class="cat-btn" data-cat="Электроника">📱 Электроника</button><button class="cat-btn" data-cat="Недвижимость">🏠 Недвижимость</button><button class="cat-btn" data-cat="Авто">🚗 Авто</button><button class="cat-btn" data-cat="Услуги">🔧 Услуги</button><button class="cat-btn" data-cat="Личные вещи">👕 Личные вещи</button></div><div class="price-filter"><input type="number" id="minPrice" placeholder="Цена от"><input type="number" id="maxPrice" placeholder="Цена до"><button class="view-btn" id="applyPrice">Применить</button></div><div class="view-toggle"><button class="view-btn active" id="gridViewBtn"><i class="fas fa-th"></i> Сетка</button><button class="view-btn" id="listViewBtn"><i class="fas fa-list"></i> Список</button></div><button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> Тема</button></div><div id="listingsGrid" class="listings-grid grid-view"></div></div>
+<script>
+    if (!localStorage.getItem("maraga_current_user")) { window.location.href = "auth.html"; }
+    let listings = [], currentFilterCat = "all", currentSearch = "", currentMin = "", currentMax = "", currentView = "grid";
+    if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark-theme");
+    document.getElementById("themeToggle").onclick = () => { document.body.classList.toggle("dark-theme"); localStorage.setItem("theme", document.body.classList.contains("dark-theme") ? "dark" : "light"); };
+    function loadData() { const stored = localStorage.getItem("maraga_listings"); if (stored) listings = JSON.parse(stored); else { listings = [{ id: "1", title: "iPhone 14 Pro", category: "Электроника", price: 74990, description: "Отличное состояние", condition: "Новое", photos: [], authorId: "admin1", authorName: "Админ", authorPhone: "+7 999 123-45-67", authorCity: "Москва", createdAt: Date.now() }, { id: "2", title: "Студия в центре", category: "Недвижимость", price: 4500000, description: "Студия 25м²", condition: "Хорошее", photos: [], authorId: "admin1", authorName: "Админ", authorPhone: "+7 999 123-45-67", authorCity: "Москва", createdAt: Date.now() }]; saveListings(); } }
+    function saveListings() { localStorage.setItem("maraga_listings", JSON.stringify(listings)); }
+    function filterListings() { let filtered = [...listings]; if (currentSearch.trim()) { const q = currentSearch.toLowerCase(); filtered = filtered.filter(item => item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q)); } if (currentFilterCat !== "all") filtered = filtered.filter(item => item.category === currentFilterCat); if (currentMin && !isNaN(parseFloat(currentMin))) filtered = filtered.filter(item => item.price >= parseFloat(currentMin)); if (currentMax && !isNaN(parseFloat(currentMax))) filtered = filtered.filter(item => item.price <= parseFloat(currentMax)); filtered.sort((a,b) => b.createdAt - a.createdAt); return filtered; }
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+    function renderListings() { const filtered = filterListings(); const grid = document.getElementById("listingsGrid"); grid.className = `listings-grid ${currentView === "grid" ? "grid-view" : "list-view"}`; if (filtered.length === 0) { grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px; background:#fff; border-radius:24px;">😕 Объявлений не найдено</div>`; return; } grid.innerHTML = filtered.map(item => `<a href="listing.html?id=${item.id}" class="card"><div class="card-img">${item.photos && item.photos.length > 0 ? `<img src="${item.photos[0]}">` : `<div class="no-img">📦</div>`}</div><div class="card-content"><div class="card-title">${escapeHtml(item.title)}</div><div class="card-price">${item.price.toLocaleString()} ₽</div><span class="card-category">${item.category}</span><div style="font-size:12px; color:#888; margin-top:8px;">${item.authorName}</div></div></a>`).join(""); }
+    function setupEvents() { document.getElementById("searchInput").addEventListener("input", (e) => { currentSearch = e.target.value; renderListings(); }); document.getElementById("applyPrice").addEventListener("click", () => { currentMin = document.getElementById("minPrice").value; currentMax = document.getElementById("maxPrice").value; renderListings(); }); document.querySelectorAll(".cat-btn").forEach(btn => { btn.addEventListener("click", () => { document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentFilterCat = btn.dataset.cat; renderListings(); }); }); document.getElementById("gridViewBtn").addEventListener("click", () => { currentView = "grid"; document.getElementById("gridViewBtn").classList.add("active"); document.getElementById("listViewBtn").classList.remove("active"); renderListings(); }); document.getElementById("listViewBtn").addEventListener("click", () => { currentView = "list"; document.getElementById("listViewBtn").classList.add("active"); document.getElementById("gridViewBtn").classList.remove("active"); renderListings(); }); }
+    loadData(); renderListings(); setupEvents();
+</script>
+</body>
+</html>

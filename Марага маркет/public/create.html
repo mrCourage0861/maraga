@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Марага — Создать объявление</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f5f7fb; }
+        .header { background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .header-container { max-width: 1400px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .logo { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .logo span { background: linear-gradient(135deg, #ff6a00 0%, #ff8c2e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .btn-primary { background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); color: white; border: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; display: inline-block; cursor: pointer; }
+        .btn-outline { background: transparent; border: 1px solid #ddd; padding: 8px 20px; border-radius: 30px; cursor: pointer; text-decoration: none; color: #333; display: inline-block; }
+        .container { max-width: 700px; margin: 24px auto; padding: 0 24px; }
+        .form-card { background: white; border-radius: 28px; padding: 32px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 14px; outline: none; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #00a55c; }
+        .photos-preview { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+        .photo-item { position: relative; width: 80px; height: 80px; }
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .remove-photo { position: absolute; top: -8px; right: -8px; background: red; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: white; padding: 16px 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border-left: 4px solid #00a55c; z-index: 1000; }
+        @media (max-width: 768px) { .header-container { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-container">
+        <a href="index.html" class="logo">МАРАГА<span>market</span></a>
+        <div class="nav-buttons" style="margin-left: auto;">
+            <a href="profile.html" class="btn-outline"><i class="fas fa-user"></i> Профиль</a>
+        </div>
+    </div>
+</header>
+
+<div class="container" id="app"></div>
+
+<script>
+    let listings = [];
+    let currentUser = null;
+    let currentPhotosData = [];
+    let editId = null;
+    
+    function loadData() {
+        const storedListings = localStorage.getItem("maraga_listings");
+        if (storedListings) listings = JSON.parse(storedListings);
+        else listings = [];
+        
+        const storedUser = localStorage.getItem("maraga_current_user");
+        if (storedUser) currentUser = JSON.parse(storedUser);
+        
+        if (!currentUser) {
+            window.location.href = "auth.html";
+        }
+    }
+    
+    function saveListings() { localStorage.setItem("maraga_listings", JSON.stringify(listings)); }
+    
+    function showToast(message, isError = false) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.style.borderLeftColor = isError ? "#e34f4f" : "#00a55c";
+        toast.innerHTML = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, function(m) { if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
+    
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+    
+    function renderPhotosPreview() {
+        const container = document.getElementById("photosPreview");
+        if (!container) return;
+        container.innerHTML = currentPhotosData.map((photo, idx) => `
+            <div class="photo-item">
+                <img src="${photo}">
+                <div class="remove-photo" data-idx="${idx}">×</div>
+            </div>
+        `).join("");
+        document.querySelectorAll(".remove-photo").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.idx);
+                currentPhotosData.splice(idx, 1);
+                renderPhotosPreview();
+            });
+        });
+    }
+    
+    function renderForm() {
+        editId = getQueryParam("id");
+        let item = null;
+        
+        if (editId) {
+            item = listings.find(l => l.id === editId);
+            if (item && (!currentUser || (item.authorId !== currentUser.id && !currentUser.isAdmin))) {
+                showToast("Нет прав для редактирования", true);
+                setTimeout(() => { window.location.href = "index.html"; }, 1500);
+                return;
+            }
+            currentPhotosData = item ? (item.photos || []) : [];
+        } else {
+            currentPhotosData = [];
+        }
+        
+        const html = `
+            <div class="form-card">
+                <a href="index.html" class="btn-outline" style="margin-bottom:24px; display:inline-block;"><i class="fas fa-arrow-left"></i> На главную</a>
+                <h2 style="margin-bottom:24px;">${editId ? 'Редактировать объявление' : 'Создать объявление'}</h2>
+                <form id="adForm">
+                    <div class="form-group">
+                        <label>Название *</label>
+                        <input type="text" id="title" required value="${item ? escapeHtml(item.title) : ''}" placeholder="Например: iPhone 14 Pro">
+                    </div>
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select id="category">
+                            <option ${item && item.category === 'Электроника' ? 'selected' : ''}>Электроника</option>
+                            <option ${item && item.category === 'Недвижимость' ? 'selected' : ''}>Недвижимость</option>
+                            <option ${item && item.category === 'Авто' ? 'selected' : ''}>Авто</option>
+                            <option ${item && item.category === 'Услуги' ? 'selected' : ''}>Услуги</option>
+                            <option ${item && item.category === 'Личные вещи' ? 'selected' : ''}>Личные вещи</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Цена (₽)</label>
+                        <input type="number" id="price" required value="${item ? item.price : ''}" placeholder="Сумма">
+                    </div>
+                    <div class="form-group">
+                        <label>Состояние</label>
+                        <select id="condition">
+                            <option ${item && item.condition === 'Новое' ? 'selected' : ''}>Новое</option>
+                            <option ${item && item.condition === 'Как новое' ? 'selected' : ''}>Как новое</option>
+                            <option ${item && item.condition === 'Хорошее' ? 'selected' : ''}>Хорошее</option>
+                            <option ${item && item.condition === 'Удовлетворительное' ? 'selected' : ''}>Удовлетворительное</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea id="description" rows="4" placeholder="Подробное описание...">${item ? escapeHtml(item.description || '') : ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Фото (можно несколько)</label>
+                        <input type="file" id="imageFiles" multiple accept="image/*">
+                        <div id="photosPreview" class="photos-preview"></div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width:100%">Сохранить</button>
+                </form>
+            </div>
+        `;
+        
+        document.getElementById("app").innerHTML = html;
+        renderPhotosPreview();
+        
+        document.getElementById("imageFiles").addEventListener("change", (e) => {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    currentPhotosData.push(ev.target.result);
+                    renderPhotosPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+        
+        document.getElementById("adForm").onsubmit = (e) => {
+            e.preventDefault();
+            const title = document.getElementById("title").value.trim();
+            const category = document.getElementById("category").value;
+            const price = parseFloat(document.getElementById("price").value);
+            const description = document.getElementById("description").value;
+            const condition = document.getElementById("condition").value;
+            
+            if (!title || isNaN(price)) {
+                showToast("Заполните название и цену", true);
+                return;
+            }
+            
+            if (editId) {
+                const index = listings.findIndex(l => l.id === editId);
+                if (index !== -1) {
+                    listings[index] = { ...listings[index], title, category, price, description, condition, photos: currentPhotosData };
+                    saveListings();
+                    showToast("Объявление обновлено!");
+                    setTimeout(() => { window.location.href = `listing.html?id=${editId}`; }, 1000);
+                }
+            } else {
+                const newId = Date.now().toString();
+                listings.push({
+                    id: newId, title, category, price, description, condition, photos: currentPhotosData,
+                    authorId: currentUser.id, authorName: currentUser.username,
+                    authorPhone: currentUser.phone, authorCity: currentUser.city,
+                    createdAt: Date.now()
+                });
+                saveListings();
+                showToast("Объявление создано!");
+                setTimeout(() => { window.location.href = `listing.html?id=${newId}`; }, 1000);
+            }
+        };
+    }
+    
+    loadData();
+    renderForm();
+</script>
+</body>
+</html>

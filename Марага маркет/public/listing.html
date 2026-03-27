@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Марага — Объявление</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f5f7fb; transition: all 0.3s; }
+        body.dark-theme { background: #1a1a2e; color: #eee; }
+        body.dark-theme .header, body.dark-theme .listing-card { background: #16213e; }
+        .header { background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .header-container { max-width: 1400px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .logo { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .btn-icon { background: none; border: none; font-size: 22px; padding: 10px; border-radius: 50%; color: #555; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, #00a55c 0%, #00c46a 100%); color: white; border: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; display: inline-block; cursor: pointer; }
+        .btn-outline { background: transparent; border: 1px solid #ddd; padding: 8px 20px; border-radius: 30px; cursor: pointer; text-decoration: none; display: inline-block; color: #333; }
+        .btn-danger { background: linear-gradient(135deg, #e34f4f 0%, #ff6b6b 100%); color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; }
+        .container { max-width: 1000px; margin: 24px auto; padding: 0 24px; }
+        .listing-card { background: white; border-radius: 28px; padding: 32px; animation: fadeInUp 0.5s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .badge { background: linear-gradient(135deg, #ffe8e0 0%, #fff0e8 100%); padding: 4px 12px; border-radius: 30px; font-size: 12px; font-weight: 600; display: inline-block; margin-right: 8px; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: white; padding: 16px 24px; border-radius: 16px; border-left: 4px solid #00a55c; z-index: 1000; }
+        .theme-toggle { position: fixed; bottom: 24px; right: 24px; background: #00a55c; color: white; border: none; padding: 12px; border-radius: 50%; cursor: pointer; width: 50px; height: 50px; font-size: 20px; z-index: 100; }
+        @media (max-width: 768px) { .header-container { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<header class="header"><div class="header-container"><a href="index.html" class="logo">МАРАГА<span>market</span></a><div class="nav-buttons"><a href="chats.html" class="btn-icon"><i class="fas fa-comment-dots"></i></a><a href="profile.html" class="btn-icon"><i class="fas fa-user-circle"></i></a><a href="create.html" class="btn-primary"><i class="fas fa-plus"></i> Подать</a></div></div></header>
+<div class="container" id="app"></div>
+<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+<script>
+    if (!localStorage.getItem("maraga_current_user")) { window.location.href = "auth.html"; }
+    let listings = [], currentUser = JSON.parse(localStorage.getItem("maraga_current_user"));
+    if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark-theme");
+    document.getElementById("themeToggle").onclick = () => { document.body.classList.toggle("dark-theme"); localStorage.setItem("theme", document.body.classList.contains("dark-theme") ? "dark" : "light"); };
+    function loadData() { const stored = localStorage.getItem("maraga_listings"); if (stored) listings = JSON.parse(stored); else listings = []; }
+    function saveListings() { localStorage.setItem("maraga_listings", JSON.stringify(listings)); }
+    function showToast(message) { const toast = document.createElement("div"); toast.className = "toast"; toast.innerHTML = message; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+    function getQueryParam(param) { return new URLSearchParams(window.location.search).get(param); }
+    function startChat(userId, userName) { window.location.href = `chats.html?startChat=${userId}&name=${encodeURIComponent(userName)}`; }
+    function renderListing() {
+        const id = getQueryParam("id"); const item = listings.find(l => l.id === id);
+        if (!item) { document.getElementById("app").innerHTML = `<div style="text-align:center; padding:60px;"><h2>Объявление не найдено</h2><a href="index.html" class="btn-primary">На главную</a></div>`; return; }
+        const isOwner = currentUser && item.authorId === currentUser.id;
+        const isAdmin = currentUser.isAdmin || currentUser.phone === "+79139072140";
+        const photosHtml = item.photos && item.photos.length > 0 ? item.photos.map(p => `<img src="${p}" style="max-width:100%; max-height:400px; border-radius:20px; margin-bottom:16px;">`).join('') : `<div style="font-size:100px; text-align:center; padding:40px;">📦</div>`;
+        const html = `<div class="listing-card"><a href="index.html" class="btn-outline" style="margin-bottom:24px;"><i class="fas fa-arrow-left"></i> Назад</a><div>${photosHtml}</div><h1 style="font-size:32px; margin:16px 0;">${escapeHtml(item.title)}</h1><div style="font-size:36px; font-weight:800; color:#00a55c; margin-bottom:16px;">${item.price.toLocaleString()} ₽</div><div><span class="badge">${item.category}</span><span class="badge">${item.condition || "Состояние не указано"}</span></div><div style="background:#f8f8f8; padding:20px; border-radius:20px; margin:20px 0;"><h3>Описание</h3><p>${escapeHtml(item.description) || "Описание отсутствует"}</p></div><div style="border-top:1px solid #eee; padding-top:20px;"><h3>Продавец</h3><p><i class="fas fa-user"></i> <strong>${item.authorName}</strong></p>${item.authorPhone ? `<p><i class="fas fa-phone"></i> ${item.authorPhone}</p>` : ''}</div><div style="margin-top:24px;">${(isOwner || isAdmin) ? `<a href="create.html?id=${item.id}" class="btn-primary"><i class="fas fa-edit"></i> Редактировать</a><button class="btn-danger" id="deleteBtn" style="margin-left:12px;"><i class="fas fa-trash"></i> Удалить</button>` : `<button class="btn-primary" id="chatBtn"><i class="fas fa-comment"></i> Написать продавцу</button>`}</div></div>`;
+        document.getElementById("app").innerHTML = html;
+        if (isOwner || isAdmin) document.getElementById("deleteBtn")?.addEventListener("click", () => { if(confirm("Удалить?")) { listings = listings.filter(l => l.id !== item.id); saveListings(); showToast("Удалено"); setTimeout(() => window.location.href="index.html",1000); } });
+        else document.getElementById("chatBtn")?.addEventListener("click", () => startChat(item.authorId, item.authorName));
+    }
+    loadData(); renderListing();
+</script>
+</body>
+</html>
